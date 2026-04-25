@@ -1,0 +1,63 @@
+services:
+  postgres-products:
+    image: postgres:16-alpine
+    container_name: svetolux-postgres-products
+    environment:
+      POSTGRES_USER: products
+      POSTGRES_PASSWORD: products
+      POSTGRES_DB: products
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_products_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U products -d products"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  postgres-orders:
+    image: postgres:16-alpine
+    container_name: svetolux-postgres-orders
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+      POSTGRES_DB: orders
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_orders_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  product-service:
+    build: ./product-service
+    container_name: svetolux-product-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://products:products@postgres-products:5432/products
+    ports:
+      - "3001:8000"
+    depends_on:
+      postgres-products:
+        condition: service_healthy
+
+  order-service:
+    build: ./order-service
+    container_name: svetolux-order-service
+    environment:
+      DATABASE_URL: postgresql+asyncpg://orders:orders@postgres-orders:5432/orders
+      PRODUCT_SERVICE_URL: http://product-service:8000
+    ports:
+      - "3002:8000"
+    depends_on:
+      postgres-orders:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+
+volumes:
+  postgres_products_data:
+  postgres_orders_data:

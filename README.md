@@ -4,6 +4,11 @@
 | --- | --- | --- |
 | Product Service | 3001 | http://localhost:3001/docs |
 | Order Service | 3002 | http://localhost:3002/docs |
+| Admin Service | 3003 | http://localhost:3003/docs |
+
+Панель управления (Admin Service) — шлюз с авторизацией менеджера по логину и
+паролю (по умолчанию `admin` / `admin123`); проксирует управление товарами и
+заказами в Product и Order сервисы.
 
 ## Запуск
 

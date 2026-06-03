@@ -58,6 +58,23 @@ services:
       product-service:
         condition: service_started
 
+  admin-service:
+    build: ./admin-service
+    container_name: svetolux-admin-service
+    environment:
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin123
+      JWT_SECRET: change-me-in-prod
+      PRODUCT_SERVICE_URL: http://product-service:8000
+      ORDER_SERVICE_URL: http://order-service:8000
+    ports:
+      - "3003:8000"
+    depends_on:
+      product-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+
 volumes:
   postgres_products_data:
   postgres_orders_data:
